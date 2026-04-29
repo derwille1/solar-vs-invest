@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar vs. Investment Comparison Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6;padding:20px}
+.container{max-width:960px;margin:0 auto}
+h1{text-align:center;font-size:1.8rem;margin-bottom:6px;color:#f8fafc}
+.subtitle{text-align:center;color:#94a3b8;margin-bottom:24px;font-size:.95rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:#1e293b;border-radius:12px;padding:20px;border:1px solid #334155}
+.card h2{font-size:1.1rem;margin-bottom:14px;color:#38bdf8;display:flex;align-items:center;gap:8px}
+.card h2 .icon{font-size:1.3rem}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.85rem;color:#94a3b8;margin-bottom:4px}
+.field input,.field select{width:100%;padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:.95rem}
+.field input:focus,.field select:focus{outline:none;border-color:#38bdf8}
+.field .hint{font-size:.75rem;color:#64748b;margin-top:2px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);color:#fff;font-size:1.1rem;font-weight:700;cursor:pointer;margin-bottom:24px;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.results{display:none}
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+@media(max-width:700px){.results-grid{grid-template-columns:1fr}}
+.result-card{background:#1e293b;border-radius:12px;padding:20px;border:2px solid #334155;text-align:center}
+.result-card.solar{border-color:#f59e0b}
+.result-card.invest{border-color:#8b5cf6}
+.result-card.winner{border-color:#22c55e;background:#1a2e1f}
+.result-card h3{font-size:.95rem;color:#94a3b8;margin-bottom:8px}
+.result-card .big-num{font-size:2rem;font-weight:800;margin-bottom:4px}
+.result-card.solar .big-num{color:#f59e0b}
+.result-card.invest .big-num{color:#8b5cf6}
+.result-card.winner .big-num{color:#22c55e}
+.result-card .detail{font-size:.8rem;color:#64748b}
+.breakdown{background:#1e293b;border-radius:12px;padding:20px;border:1px solid #334155;margin-bottom:20px}
+.breakdown h3{font-size:1rem;margin-bottom:12px;color:#f8fafc}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{text-align:left;padding:6px 8px;border-bottom:2px solid #334155;color:#94a3b8;font-weight:600}
+td{padding:5px 8px;border-bottom:1px solid #1e293b}
+tr:nth-child(even){background:#162032}
+.solar-col{color:#f59e0b}
+.invest-col{color:#8b5cf6}
+.chart-container{background:#1e293b;border-radius:12px;padding:20px;border:1px solid #334155;margin-bottom:20px}
+.chart-container h3{font-size:1rem;margin-bottom:12px;color:#f8fafc}
+canvas{width:100%!important;max-height:350px}
+.note{text-align:center;font-size:.75rem;color:#475569;margin-top:12px}
+.footer{text-align:center;color:#475569;font-size:.75rem;margin-top:30px;padding-top:16px;border-top:1px solid #1e293b}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>☀️ Solar vs. Index Fund Calculator</h1>
+<p class="subtitle">Should you go solar or invest that money? Compare the real financial outcomes side by side.</p>
+<div class="grid">
+  <div class="card">
+    <h2><span class="icon">☀️</span> Solar System</h2>
+    <div class="field"><label>Total System Cost ($)</label><input type="number" id="sysCost" value="15000" min="0" step="100"><div class="hint">After any upfront rebates (before tax credit)</div></div>
+    <div class="field"><label>Federal Tax Credit (%)</label><input type="number" id="taxCredit" value="30" min="0" max="100" step="1"><div class="hint">30% ITC for 2022-2032 installs</div></div>
+    <div class="field"><label>Monthly Electric Bill Before Solar ($)</label><input type="number" id="monthlyBill" value="150" min="0" step="5"></div>
+    <div class="field"><label>Solar Offset (%)</label><input type="number" id="solarOffset" value="90" min="0" max="100" step="5"><div class="hint">How much of your bill solar covers</div></div>
+    <div class="field"><label>Annual Electricity Rate Increase (%)</label><input type="number" id="rateIncrease" value="3" min="0" max="15" step="0.5"></div>
+    <div class="field"><label>Annual Panel Degradation (%)</label><input type="number" id="degradation" value="0.5" min="0" max="3" step="0.1"><div class="hint">Typical: 0.5% per year</div></div>
+    <div class="field"><label>Annual Maintenance Cost ($)</label><input type="number" id="maintenance" value="100" min="0" step="25"></div>
+  </div>
+  <div class="card">
+    <h2><span class="icon">📈</span> Alternative Investment</h2>
+    <div class="field"><label>Average Annual Return (%)</label><input type="number" id="investReturn" value="10" min="0" max="30" step="0.5"><div class="hint">S&P 500 historical avg: ~10% nominal</div></div>
+    <div class="field"><label>Capital Gains Tax Rate (%)</label><input type="number" id="capGainsTax" value="15" min="0" max="40" step="1"><div class="hint">Long-term: 0%, 15%, or 20% (federal)</div></div>
+    <div class="field"><label>State Capital Gains Tax (%)</label><input type="number" id="stateCapTax" value="5" min="0" max="15" step="0.5"></div>
+    <div class="field"><label>Annual Inflation Rate (%)</label><input type="number" id="inflation" value="3" min="0" max="10" step="0.5"></div>
+    <div class="field"><label>Analysis Period (years)</label><input type="number" id="years" value="25" min="1" max="40" step="1"><div class="hint">Typical solar warranty: 25 years</div></div>
+  </div>
+</div>
+<button class="btn" onclick="calculate()">Compare Solar vs. Investment →</button>
+<div class="results" id="results">
+  <div class="results-grid">
+    <div class="result-card solar" id="solarCard"><h3>☀️ Solar Net Benefit</h3><div class="big-num" id="solarTotal">$0</div><div class="detail" id="solarDetail"></div></div>
+    <div class="result-card invest" id="investCard"><h3>📈 Investment Net Gain (After Tax)</h3><div class="big-num" id="investTotal">$0</div><div class="detail" id="investDetail"></div></div>
+  </div>
+  <div class="results-grid">
+    <div class="result-card winner" id="winnerCard"><h3>🏆 Winner</h3><div class="big-num" id="winnerText">—</div><div class="detail" id="winnerDetail"></div></div>
+    <div class="result-card" id="paybackCard" style="border-color:#0ea5e9"><h3>⏱️ Solar Payback Period</h3><div class="big-num" id="paybackYears" style="color:#0ea5e9">—</div><div class="detail" id="paybackDetail"></div></div>
+  </div>
+  <div class="chart-container"><h3>Cumulative Value Over Time</h3><canvas id="chart"></canvas></div>
+  <div class="breakdown"><h3>Year-by-Year Breakdown</h3><div style="overflow-x:auto"><table><thead><tr><th>Year</th><th class="solar-col">Solar Savings</th><th class="solar-col">Cumul. Solar</th><th class="invest-col">Portfolio Value</th><th class="invest-col">After-Tax Gain</th><th>Difference</th></tr></thead><tbody id="tableBody"></tbody></table></div></div>
+  <p class="note">Solar savings are tax-free (avoided expenses). Investment gains are taxed upon withdrawal. All figures in nominal dollars.</p>
+</div>
+<div class="footer">Solar vs. Index Fund Calculator · Built by Friedrich Will · Free to use, no login required</div>
+</div>
+<script>
+function fmt(n){return '$'+Math.round(n).toLocaleString()}
+function calculate(){const cost=+document.getElementById('sysCost').value;const credit=+document.getElementById('taxCredit').value/100;const monthly=+document.getElementById('monthlyBill').value;const offset=+document.getElementById('solarOffset').value/100;const rateInc=+document.getElementById('rateIncrease').value/100;const degrade=+document.getElementById('degradation').value/100;const maint=+document.getElementById('maintenance').value;const retPct=+document.getElementById('investReturn').value/100;const capTax=+document.getElementById('capGainsTax').value/100;const stateTax=+document.getElementById('stateCapTax').value/100;const inflat=+document.getElementById('inflation').value/100;const yrs=+document.getElementById('years').value;const netCost=cost*(1-credit);const investBase=netCost;let cumulSolar=-netCost;let portfolio=investBase;let paybackYear=null;const solarData=[];const investData=[];const tbody=document.getElementById('tableBody');tbody.innerHTML='';for(let y=1;y<=yrs;y++){const yearlyBill=monthly*12*Math.pow(1+rateInc,y-1);const currentOffset=offset*Math.pow(1-degrade,y-1);const saved=yearlyBill*currentOffset-maint;cumulSolar+=saved;portfolio*=(1+retPct);const gain=portfolio-investBase;const totalTaxRate=capTax+stateTax;const afterTaxGain=gain*(1-totalTaxRate);const diff=cumulSolar-afterTaxGain;if(paybackYear===null&&cumulSolar>=0)paybackYear=y;solarData.push(cumulSolar);investData.push(afterTaxGain);const tr=document.createElement('tr');tr.innerHTML='<td>'+y+'</td><td class="solar-col">'+fmt(saved)+'</td><td class="solar-col">'+fmt(cumulSolar)+'</td><td class="invest-col">'+fmt(portfolio)+'</td><td class="invest-col">'+fmt(afterTaxGain)+'</td><td style="color:'+(diff>=0?'#22c55e':'#ef4444')+'">'+(diff>=0?'+':'')+fmt(diff)+'</td>';tbody.appendChild(tr)}const finalSolar=cumulSolar;const finalGain=investData[yrs-1];document.getElementById('solarTotal').textContent=fmt(finalSolar);document.getElementById('solarDetail').textContent='Net cost: '+fmt(netCost)+' (after '+(credit*100)+'% ITC)';document.getElementById('investTotal').textContent=fmt(finalGain);document.getElementById('investDetail').textContent='Portfolio: '+fmt(portfolio)+' → after '+((capTax+stateTax)*100)+'% tax on gains';const winner=finalSolar>=finalGain?'Solar':'Investment';const margin=Math.abs(finalSolar-finalGain);document.getElementById('winnerText').textContent=winner==='Solar'?'☀️ Solar Wins':'📈 Investment Wins';document.getElementById('winnerDetail').textContent='By '+fmt(margin)+' over '+yrs+' years';document.getElementById('paybackYears').textContent=paybackYear?paybackYear+' years':'> '+yrs+' years';document.getElementById('paybackDetail').textContent=paybackYear?'System pays for itself in year '+paybackYear:'System does not pay back within the analysis period';document.getElementById('solarCard').classList.toggle('winner',winner==='Solar');document.getElementById('investCard').classList.toggle('winner',winner==='Investment');document.getElementById('results').style.display='block';drawChart(solarData,investData,yrs)}
+function drawChart(solarData,investData,yrs){const canvas=document.getElementById('chart');const ctx=canvas.getContext('2d');const dpr=window.devicePixelRatio||1;const rect=canvas.parentElement.getBoundingClientRect();canvas.width=rect.width*dpr;canvas.height=350*dpr;canvas.style.height='350px';ctx.scale(dpr,dpr);const W=rect.width,H=350;const pad={t:20,r:20,b:40,l:70};const cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;ctx.clearRect(0,0,W,H);const allVals=[...solarData,...investData,0];const maxV=Math.max(...allVals)*1.1;const minV=Math.min(...allVals)*1.1||(-maxV*0.1);const range=maxV-minV;const toX=i=>pad.l+(i/(yrs-1))*cW;const toY=v=>pad.t+cH-(((v-minV)/range)*cH);ctx.strokeStyle='#1e293b';ctx.lineWidth=1;for(let i=0;i<=5;i++){const v=minV+(range/5)*i;const y=toY(v);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='#64748b';ctx.font='11px sans-serif';ctx.textAlign='right';ctx.fillText('$'+Math.round(v/1000)+'k',pad.l-8,y+4)}if(minV<0&&maxV>0){ctx.strokeStyle='#475569';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(pad.l,toY(0));ctx.lineTo(W-pad.r,toY(0));ctx.stroke();ctx.setLineDash([])}ctx.fillStyle='#64748b';ctx.textAlign='center';for(let i=0;i<yrs;i+=5){ctx.fillText('Yr '+(i+1),toX(i),H-pad.b+20)}ctx.fillText('Yr '+yrs,toX(yrs-1),H-pad.b+20);ctx.strokeStyle='#f59e0b';ctx.lineWidth=2.5;ctx.beginPath();solarData.forEach((v,i)=>{i===0?ctx.moveTo(toX(i),toY(v)):ctx.lineTo(toX(i),toY(v))});ctx.stroke();ctx.strokeStyle='#8b5cf6';ctx.lineWidth=2.5;ctx.beginPath();investData.forEach((v,i)=>{i===0?ctx.moveTo(toX(i),toY(v)):ctx.lineTo(toX(i),toY(v))});ctx.stroke();ctx.fillStyle='#f59e0b';ctx.fillRect(pad.l+10,pad.t+2,14,3);ctx.fillStyle='#e2e8f0';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText('Solar (cumulative savings)',pad.l+30,pad.t+8);ctx.fillStyle='#8b5cf6';ctx.fillRect(pad.l+10,pad.t+18,14,3);ctx.fillStyle='#e2e8f0';ctx.fillText('Investment (after-tax gain)',pad.l+30,pad.t+24)}
+window.addEventListener('resize',()=>{if(document.getElementById('results').style.display==='block'){calculate()}});
+</script>
+</body>
+  </html>
